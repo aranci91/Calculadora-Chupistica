@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yessi Calculeitor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fdf0f5;
+      font-family: 'Nunito', sans-serif;
+      padding-top: 40px;
+      padding-bottom: 40px;
+    }
+
+    /* fondo con puntitos suaves */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(#f4c0d1 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .calculator {
+      background: #fff8fb;
+      border-radius: 32px;
+      border: 2.5px solid #f4c0d1;
+      padding: 28px 24px;
+      width: 300px;
+      position: relative;
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    /* orejitas de oso arriba */
+    .calculator::before,
+    .calculator::after {
+      content: '';
+      position: absolute;
+      top: -18px;
+      width: 36px;
+      height: 36px;
+      background: #f4c0d1;
+      border-radius: 50%;
+      border: 2.5px solid #fff8fb;
+    }
+    .calculator::before { left: 24px; }
+    .calculator::after  { right: 24px; }
+
+    .title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #D4537E;
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    /* pantalla */
+    .screen {
+      background: #fff;
+      border-radius: 20px;
+      border: 2px solid #f4c0d1;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .screen-expr {
+      font-size: 13px;
+      color: #e89ab5;
+      text-align: right;
+      min-height: 18px;
+      font-weight: 600;
+    }
+
+    .screen-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: #72243E;
+      text-align: right;
+      word-break: break-all;
+      line-height: 1.1;
+      transition: font-size 0.1s;
+    }
+
+    .easter-msg {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #D4537E;
+      min-height: 20px;
+      margin-bottom: 12px;
+      animation: fadeMsg 0.3s ease;
+    }
+
+    @keyframes fadeMsg {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* grilla de botones */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      height: 58px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.08s;
+      outline: none;
+    }
+
+    .btn:active {
+      transform: scale(0.88);
+      filter: brightness(0.92);
+    }
+
+    /* tipos de botón */
+    .btn-num {
+      background: #fce4ec;
+      color: #72243E;
+      border: 2px solid #f4c0d1;
+    }
+    .btn-num:hover { background: #f8bbd0; }
+
+    .btn-op {
+      background: #ede7f6;
+      color: #3C3489;
+      border: 2px solid #c5b8f0;
+    }
+    .btn-op:hover { background: #d1c4e9; }
+
+    .btn-eq {
+      background: #D4537E;
+      color: #fff;
+      border: 2px solid #993556;
+      grid-column: span 2;
+      font-size: 22px;
+    }
+    .btn-eq:hover { background: #b8406b; }
+
+    .btn-ac {
+      background: #b2dfdb;
+      color: #004d40;
+      border: 2px solid #80cbc4;
+    }
+    .btn-ac:hover { background: #80cbc4; }
+
+    .btn-del {
+      background: #fff9c4;
+      color: #f57f17;
+      border: 2px solid #fff176;
+      font-size: 16px;
+    }
+    .btn-del:hover { background: #fff176; }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div class="title">👹CHUPISTIC <br> CALCULATOR👹</div>
+
+    <div class="screen">
+      <div class="screen-expr" id="expr"></div>
+      <div class="screen-value" id="display">0</div>
+    </div>
+
+    <div class="easter-msg" id="msg"></div>
+
+    <div class="btn-grid">
+      <button class="btn btn-ac"  onclick="pressAC()">AC</button>
+      <button class="btn btn-del" onclick="pressDel()">⌫</button>
+      <button class="btn btn-op"  onclick="pressOp('%')">%</button>
+      <button class="btn btn-op"  onclick="pressOp('/')">÷</button>
+
+      <button class="btn btn-num" onclick="pressNum('7')">7</button>
+      <button class="btn btn-num" onclick="pressNum('8')">8</button>
+      <button class="btn btn-num" onclick="pressNum('9')">9</button>
+      <button class="btn btn-op"  onclick="pressOp('*')">×</button>
+
+      <button class="btn btn-num" onclick="pressNum('4')">4</button>
+      <button class="btn btn-num" onclick="pressNum('5')">5</button>
+      <button class="btn btn-num" onclick="pressNum('6')">6</button>
+      <button class="btn btn-op"  onclick="pressOp('-')">−</button>
+
+      <button class="btn btn-num" onclick="pressNum('1')">1</button>
+      <button class="btn btn-num" onclick="pressNum('2')">2</button>
+      <button class="btn btn-num" onclick="pressNum('3')">3</button>
+      <button class="btn btn-op"  onclick="pressOp('+')">+</button>
+
+      <button class="btn btn-num" onclick="pressNum('0')" style="grid-column:span 2">0</button>
+      <button class="btn btn-num" onclick="pressDecimal()">.</button>
+      <button class="btn btn-eq"  onclick="pressEqual()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const EASTER = {
+      '1':    'SOPROLE',
+      '4': 'COMO TE GUSTA',
+      '8':   'CHUPA EL CHOCHO',
+      '11':   'CHUPALO ENTONCES!! (>_<)',
+      '69':  'TE GUSTA POCO! (^_^)',
+      '13':    'MÁS ME CRECE',
+      '9':   'EL POTITO SE TE MUEVE',
+      '3':     'TE LO COMES AL REVES(o_o)',
+    };
+
+    let current   = '0';
+    let leftVal   = null;
+    let lastOp    = null;
+    let justCalc  = false;
+
+    const display = document.getElementById('display');
+    const exprEl  = document.getElementById('expr');
+    const msgEl   = document.getElementById('msg');
+
+    function updateDisplay() {
+      display.textContent = current;
+      const len = current.length;
+      display.style.fontSize = len > 12 ? '20px' : len > 9 ? '26px' : len > 6 ? '30px' : '36px';
+    }
+
+    function checkEaster(val) {
+      const key = val.replace('-', '');
+      if (EASTER[key]) {
+        msgEl.textContent = EASTER[key];
+        msgEl.style.animation = 'none';
+        void msgEl.offsetWidth;
+        msgEl.style.animation = 'fadeMsg 0.3s ease';
+      } else {
+        msgEl.textContent = '';
+      }
+    }
+
+    function pressNum(n) {
+      if (justCalc) { current = n; exprEl.textContent = ''; justCalc = false; }
+      else if (current === '0') { current = n; }
+      else if (current.length < 13) { current += n; }
+      updateDisplay();
+      checkEaster(current);
+    }
+
+    function pressDecimal() {
+      if (justCalc) { current = '0.'; exprEl.textContent = ''; justCalc = false; }
+      else if (!current.includes('.')) { current += '.'; }
+      updateDisplay();
+    }
+
+    function pressOp(op) {
+      justCalc  = false;
+      leftVal   = parseFloat(current);
+      lastOp    = op;
+      const sym = op === '*' ? '×' : op === '/' ? '÷' : op;
+      exprEl.textContent = current + ' ' + sym;
+      current = '0';
+      updateDisplay();
+    }
+
+    function pressEqual() {
+      if (lastOp === null) return;
+      const right = parseFloat(current);
+      let result;
+      if (lastOp === '+') result = leftVal + right;
+      else if (lastOp === '-') result = leftVal - right;
+      else if (lastOp === '*') result = leftVal * right;
+      else if (lastOp === '/') {
+        if (right === 0) { msgEl.textContent = 'no se divide por 0! (×_×)'; return; }
+        result = leftVal / right;
+      }
+      else if (lastOp === '%') result = leftVal % right;
+
+      const sym = lastOp === '*' ? '×' : lastOp === '/' ? '÷' : lastOp;
+      exprEl.textContent = leftVal + ' ' + sym + ' ' + right + ' =';
+      const rounded = parseFloat(result.toFixed(10));
+      current  = String(rounded);
+      lastOp   = null;
+      leftVal  = null;
+      justCalc = true;
+      updateDisplay();
+      checkEaster(current);
+    }
+
+    function pressAC() {
+      current = '0'; leftVal = null; lastOp = null; justCalc = false;
+      exprEl.textContent = ''; msgEl.textContent = '';
+      updateDisplay();
+    }
+
+    function pressDel() {
+      if (justCalc) { pressAC(); return; }
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      updateDisplay();
+      checkEaster(current);
+    }
+
+    // soporte teclado
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') e.preventDefault();
+      if ('0123456789'.includes(e.key)) pressNum(e.key);
+      else if (e.key === '.')                   pressDecimal();
+      else if (['+','-','*','/','%'].includes(e.key)) pressOp(e.key);
+      else if (e.key === 'Enter' || e.key === '=') pressEqual();
+      else if (e.key === 'Backspace')           pressDel();
+      else if (e.key === 'Escape')              pressAC();
+    });
+  </script>
+
+</body>
+</html>
